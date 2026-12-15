@@ -1,1 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Weekly Workout Plan</title>
 
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f1f4f7;
+  margin: 0;
+  padding: 20px;
+  color: #243b53;
+}
+
+.container {
+  max-width: 750px;
+  margin: auto;
+}
+
+.header {
+  background: #243b53;
+  color: white;
+  padding: 25px;
+  border-radius: 15px;
+  text-align: center;
+}
+
+.header h1 {
+  margin: 0;
+  color: #f5d78e;
+}
+
+.day {
+  background: white;
+  padding: 20px;
+  margin: 15px 0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px #0000000d;
+}
+
+.day h2 {
+  font-size: 18px;
+  margin-top: 0;
+}
+
+.focus {
+  color: #a47b32;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+.exercise {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.exercise video,
+.exercise img {
+  width: 120px;
+  height: 95px;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #e9edf1;
+  flex-shrink: 0;
+}
+
+.exercise label {
+  flex: 1;
+  padding: 8px 0;
+  border: none;
+  cursor: pointer;
+  line-height: 1.5;
+}
+
+input[type="checkbox"] {
+  margin-right: 8px;
+  accent-color: #243b53;
+}
+
+.cardio {
+  margin-top: 15px;
+  font-weight: bold;
+  color: #a47b32;
+}
+
+.bar {
+  height: 12px;
+  background: #53677b;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 12px 0;
+}
+
+.fill {
+  height: 100%;
+  width: 0%;
+  background: #f5d78e;
+  transition: width 0.3s;
+}
+
+button {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.reset {
+  background: #f5d78e;
+  color: #243b53;
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 10px;
+  }
+
+  .exercise {
+    gap: 10px;
+  }
+
+  .exercise video,
+  .exercise img {
+    width: 100px;
+    height: 85px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <h1>MY WEEKLY WORKOUT PLAN</h1>
+    <p>60 minutes</p>
+
+    <h1 id="count">0 / 0</h1>
+    <p>Tasks completed</p>
+
+    <div class="bar">
+      <div class="fill" id="fill"></div>
+    </div>
+
+    <button class="reset" onclick="resetAll()">
+      Reset for Next Week
+    </button>
+  </div>
+
+  <div id="workouts"></div>
+
+</div>
+
+<script>
+
+// Add a direct MP4 or GIF URL to each exercise.
+// Replace the empty strings with your animation URLs.
+
+const days = [
+
+{
+  day: "MONDAY",
+  focus: "FULL BODY",
+  items: [
+    {name:"Goblet squats – 3 × 12", video:"https://www.repcountapp.com/videos/exercises/goblet-squat.mp4"},
+    {name:"Lat pulldowns – 3 × 12", video:"https://www.repcountapp.com/videos/exercises/lat-pulldown.mp4"},
+    {name:"Chest press – 3 × 10", video:"https://www.repcountapp.com/videos/exercises/chest-press.mp4"},
+    {name:"Romanian deadlifts – 3 × 12", video:"https://www.repcountapp.com/videos/exercises/romanian-deadlift.mp4"},
+    {name:"Cable rows – 2 × 12", video:"https://www.repcountapp.com/videos/exercises/seated-cable-row.mp4"},
+    {name:"Plank – 3 × 20 sec", video:"https://www.repcountapp.com/videos/exercises/front-plank.mp4"}
+  ],
+  cardio:"10 min treadmill"
+},
+
+{
+  day: "TUESDAY",
+  focus: "LEGS & GLUTES",
+  items: [
+    {name:"Leg press – 3 × 12", video:"https://www.repcountapp.com/videos/exercises/leg-press.mp4"},
+    {name:"Hip thrusts – 3 × 12", video:"https://www.repcountapp.com/videos/exercises/hip-thrust.mp4"},
+    {name:"Walking lunges – 2 × 10 each leg", video:"https://www.repcountapp.com/videos/exercises/walking-lunges.mp4"},
+    {name:"Leg curls – 3 × 12", video:"https://www.repcountapp.com/videos/exercises/leg-curl.mp4"},
+    {name:"Glute kickbacks – 2 × 12 each leg", video:"https://www.repcountapp.com/videos/exercises/glute-kickback.mp4"},
+  ],
+  cardio:"10–15 min walking"
+},
+
+{
+  day: "WEDNESDAY",
+  focus: "CARDIO & ABS",
+  items: [
+    {name:"Treadmill – 20 min", video:"https://www.repcountapp.com/videos/exercises/treadmill.mp4"},
+    {name:"Bicycle crunches – 3 × 12 each side", video:"https://www.repcountapp.com/videos/exercises/bicycle-crunches.mp4"},
+    {name:"Reverse crunches – 3 × 12", video:"https://www.repcountapp.com/videos/exercises/reverse-crunch.mp4"},
+    {name:"Dead bugs – 3 × 10 each side", video:"https://hw.qld.gov.au/wp-content/uploads/2026/06/HWQld-Exercise-DeadBug.gif"},
+    {name:"Plank – 3 × 20 sec", video:"https://www.repcountapp.com/videos/exercises/front-plank.mp4"},
+    {name:"Step-up knee lifts – 2 × 15", video:"https://hw.qld.gov.au/wp-content/uploads/2026/06/HWQld-Exercise-StepUpKneeLift.gif"}
+  ],
+  cardio:"Included above"
+},
+
+{
+  day: "THURSDAY",
+  focus: "UPPER BODY",
+  items: [
+    {name:"Shoulder press – 3 × 10", video:"https://www.repcountapp.com/videos/exercises/dumbbell-shoulder-press.mp4"},
+    {name:"Cable rows – 3 × 12", video:"https://www.repcountapp.com/videos/exercises/seated-cable-row.mp4"},
+    {name:"Bicep curls – 3 × 12", video:"https://www.repcountapp.com/videos/exercises/barbell-biceps-curl.mp4"},
+    {name:"Tricep pushdowns – 3 × 12", video:"https://www.repcountapp.com/videos/exercises/single-arm-tricep-extension.mp4"},
+    {name:"Chest press – 3 × 12", video:"https://www.repcountapp.com/videos/exercises/chest-press.mp4"},
+    {name:"Lateral raises – 2 × 12", video:"https://www.repcountapp.com/videos/exercises/dumbbell-lateral-raise.mp4"}
+  ],
+  cardio:"10–15 min elliptical"
+},
+
+{
+  day: "FRIDAY",
+  focus: "FULL BODY",
+  items: [
+    {name:"Bodyweight squats – 3 × 15", video:"https://www.repcountapp.com/videos/exercises/bodyweight-squat.mp4"},
+    {name:"Smith machine deadlifts – 3 × 12", video:"https://www.repcountapp.com/videos/exercises/smith-machine-deadlift.mp4"},
+    {name:"Step-ups – 2 × 10 each leg", video:"https://i.makeagif.com/media/3-03-2018/_T4DzD.mp4"},
+    {name:"Incline push-ups – 3 × 10", video:"https://www.repcountapp.com/videos/exercises/incline-push-up.mp4"},
+    {name:"Mountain climbers – 2 × 20", video:"https://i.pinimg.com/originals/18/27/be/1827be178c019b1dc6f8a8d8b4a7b0b8.gif"},
+    {name:"Glute bridges – 3 × 15", video:"https://www.repcountapp.com/videos/exercises/glute-bridge.mp4"}
+  ],
+  cardio:"10 min stationary bike"
+},
+
+{
+  day: "SATURDAY",
+  focus: "ACTIVE RECOVERY",
+  items: [
+    {name:"Stretching – 10 min", video:"https://c.tenor.com/FTlGYXuNPvMAAAAd/tenor.gif"},
+  ],
+  cardio:"Easy movement"
+},
+
+{
+  day: "SUNDAY",
+  focus: "REST DAY",
+  items: [
+    {name:"Rest", video:"https://c.tenor.com/rIYnohJcvbIAAAAC/tenor.gif"},
+  ],
+  cardio:"Rest"
+}
+
+];
+
+const workouts = document.getElementById("workouts");
+
+days.forEach(day => {
+
+  const section = document.createElement("div");
+  section.className = "day";
+
+  section.innerHTML = `
+    <h2>${day.day}</h2>
+    <div class="focus">${day.focus}</div>
+
+    ${day.items.map(item => `
+
+      <div class="exercise">
+
+        ${
+          item.video
+          ? item.video.toLowerCase().includes(".gif")
+            ? `<img src="${item.video}" alt="${item.name}" loading="lazy">`
+            : `<video
+                src="${item.video}"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata">
+              </video>`
+          : `<div style="
+              width:120px;
+              height:95px;
+              flex-shrink:0;
+              border-radius:10px;
+              background:#e9edf1;
+              display:flex;
+              align-items:center;
+              justify-content:center;
+              color:#53677b;
+              font-size:12px;
+              text-align:center;">
+              Add GIF/video
+            </div>`
+        }
+
+        <label>
+          <input type="checkbox" class="task">
+          ${item.name}
+        </label>
+
+      </div>
+
+    `).join("")}
+
+    <div class="cardio">
+      🔥 Cardio: ${day.cardio}
+    </div>
+  `;
+
+  workouts.appendChild(section);
+
+});
+
+function updateProgress() {
+
+  const tasks = document.querySelectorAll(".task");
+
+  const completed = [...tasks].filter(
+    task => task.checked
+  ).length;
+
+  const total = tasks.length;
+
+  const percentage = total
+    ? completed / total * 100
+    : 0;
+
+  document.getElementById("count").textContent =
+    `${completed} / ${total}`;
+
+  document.getElementById("fill").style.width =
+    percentage + "%";
+}
+
+document.addEventListener("change", event => {
+
+  if (event.target.classList.contains("task")) {
+    updateProgress();
+  }
+
+});
+
+function resetAll() {
+
+  document.querySelectorAll(".task").forEach(box => {
+    box.checked = false;
+  });
+
+  updateProgress();
+}
+
+updateProgress();
+
+</script>
+
+</body>
+</html>
