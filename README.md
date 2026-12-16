@@ -1,1 +1,1 @@
-sevendayworkoutplan.github.io
+Workout-Plan
